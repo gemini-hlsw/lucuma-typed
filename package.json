@@ -9,7 +9,7 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "glob": "^15.0.0",
+    "glob": "^15.0.2",
     "minimatch": "^11.0.10",
     "ts-morph": "^28.0.0"
   }
