@@ -65,11 +65,12 @@ object STConvert {
   )
 
   case class Config(
-    conversion:     ConversionOptions,
-    wantedLibs:     SortedSet[TsIdentLibrary],
-    inDirectory:    os.Path,
-    includeDev:     Boolean,
-    includeProject: Boolean
+    conversion:      ConversionOptions,
+    wantedLibs:      SortedSet[TsIdentLibrary],
+    inDirectory:     os.Path,
+    includeDev:      Boolean,
+    includeProject:  Boolean,
+    scalaCliVersion: String
   ) {
     lazy val paths                                               = new Paths(inDirectory)
     def mapConversion(f: ConversionOptions => ConversionOptions) = copy(conversion = f(conversion))
@@ -80,7 +81,8 @@ object STConvert {
     wantedLibs = SortedSet(),
     inDirectory = os.pwd,
     includeDev = false,
-    includeProject = false
+    includeProject = false,
+    scalaCliVersion = ScalaCliCompiler.DefaultScalaCliVersion
   )
 
   val parseCachePath = Some(files.existing(constants.defaultCacheFolder / "parse").toNIO)
@@ -162,6 +164,9 @@ object STConvert {
       opt[Versions.Scala]("scala")
         .action((x, c) => c.mapConversion(cc => cc.copy(versions = cc.versions.copy(scala = x))))
         .text(s"Scala version"),
+      opt[String]("scalaCliVersion")
+        .action((x, c) => c.copy(scalaCliVersion = x))
+        .text(s"scala-cli version used to compile the generated sources"),
       opt[String]("outputPackage")
         .action((x, c) => c.mapConversion(_.copy(outputPackage = Name(x))))
         .text(s"Output package"),
@@ -220,7 +225,8 @@ object STConvert {
               libsFromCmdLine,
               inDir,
               includeDev,
-              includeProject
+              includeProject,
+              scalaCliVersion
             )
           ) =>
         val packageJsonPath =
@@ -277,7 +283,11 @@ object STConvert {
         )
 
         val compiler = Await.result(
-          ScalaCliCompiler(logger.filter(LogLevel.debug).void, conversion.versions),
+          ScalaCliCompiler(
+            logger.filter(LogLevel.debug).void,
+            conversion.versions,
+            scalaCliVersion = scalaCliVersion
+          ),
           Duration.Inf
         )
 
