@@ -1,13 +1,11 @@
 import scala.sys.process.*
 
-val scala3 = "3.9.0"
-
 val ScalablyTypedCliVersion     = "1.0.0-beta45"
 val ScalablyTypedRuntimeVersion = "2.4.2"
 val ScalaJSReactVersion         = "4.1.0"
+val ConverterScalaCliVersion    = "1.20.0"
 
-ThisBuild / tlBaseVersion      := "0.14"
-ThisBuild / crossScalaVersions := Seq(scala3)
+ThisBuild / tlBaseVersion := "0.15"
 
 ThisBuild / tlCiReleaseBranches                := Seq("main")
 ThisBuild / githubWorkflowBuildTimeoutMinutes  := Some(120)
@@ -81,6 +79,8 @@ def fixFileContent(f: File, fix: String => String): Unit = {
 
 lazy val lucumaTypedGenerate = taskKey[Unit]("Generate the ST facades")
 lucumaTypedGenerate := {
+  val scala3 = scalaVersion.value
+
   // Prune unused files from highcharts
   "./prune-files.js node_modules/highcharts highcharts-kept-files.txt" ! match {
     case 0    => // ok
@@ -114,7 +114,9 @@ lucumaTypedGenerate := {
       "--scala",
       scala3,
       "--scalajs",
-      scalaJSVersion
+      scalaJSVersion,
+      "--scalaCliVersion",
+      ConverterScalaCliVersion
     ).mkString(" ")
 
   s"scala-cli --scala $scala3 --dependency org.scalablytyped.converter::cli:${ScalablyTypedCliVersion} STConvert/STConvert.scala -- $convertArgs" ! match {
