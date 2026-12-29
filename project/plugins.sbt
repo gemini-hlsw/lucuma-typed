@@ -1,4 +1,4 @@
 addSbtPlugin("edu.gemini" % "sbt-lucuma-lib" % "0.16.15")
 
-dependencyOverrides += "org.typelevel"          %% "cats-effect" % "3.7.1"
+dependencyOverrides += "org.typelevel"          %% "cats-effect" % "3.7.2"
 dependencyOverrides += "org.scala-lang.modules" %% "scala-xml"   % "2.5.0"
